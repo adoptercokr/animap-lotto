@@ -165,6 +165,14 @@ export default function RootLayout({
           style={{ position: 'absolute', opacity: 0, pointerEvents: 'none', width: '1px', height: '1px' }}
           loading="eager"
         />
+        <img
+          src="https://adopter.co.kr/api/track?site=lotto"
+          alt=""
+          width="1"
+          height="1"
+          style={{ position: 'absolute', opacity: 0, pointerEvents: 'none', width: '1px', height: '1px' }}
+          loading="eager"
+        />
       </body>
     </html>
   );
