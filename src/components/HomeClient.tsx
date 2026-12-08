@@ -373,7 +373,7 @@ export default function HomeClient({ initialStores, initialHistory }: HomeClient
                         onClick={() => handleGenerateWithStore(store)}
                         className="px-2.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-lg shrink-0"
                       >
-                        기운받기
+                        1등 조합
                       </button>
                     </div>
                   ))}
@@ -617,6 +617,7 @@ export default function HomeClient({ initialStores, initialHistory }: HomeClient
             />
             <StoreDetailSheet
               store={selectedStore}
+              historyData={historyData}
               onClose={() => setSelectedStore(null)}
               onGenerateWithStore={handleGenerateWithStore}
             />

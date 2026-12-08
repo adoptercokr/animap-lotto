@@ -120,7 +120,8 @@ export default function LottoGenerator({
       targetStore?.cnt || 1,
       [],
       [],
-      useSamples
+      useSamples,
+      targetStore?.rec || []
     );
     setGames(newGames);
     setGameTypes(['자동', '자동', '자동', '자동', '자동']);
@@ -130,7 +131,7 @@ export default function LottoGenerator({
 
     const label =
       mode === 'store' && targetStore
-        ? `${targetStore.name} 기운`
+        ? `${targetStore.name} 1등 조합`
         : mode === 'auto'
         ? '자동 추천'
         : `1등 패턴 (${useSamples}회)`;
@@ -186,10 +187,10 @@ export default function LottoGenerator({
     }
   };
 
-  // 내가 찍은 번호는 유지하고 나머지 빈 칸만 자동 또는 명당 기운으로 채우기!
+  // 내가 찍은 번호는 유지하고 나머지 빈 칸만 자동 또는 명당 1등 번호 조합으로 채우기!
   const handleFillRemainder = (fillType: 'auto' | 'store') => {
     if (fillType === 'store' && !linkedStore) {
-      showToast('위에서 먼저 기운을 받을 명당을 선택해 주세요.');
+      showToast('위에서 먼저 기준 명당을 선택해 주세요.');
       return;
     }
 
@@ -208,10 +209,12 @@ export default function LottoGenerator({
           fillType === 'store' && linkedStore ? `${linkedStore.name}_${i}` : undefined,
           linkedStore?.cnt || 1,
           manualPicks,
-          []
+          [],
+          50,
+          fillType === 'store' && linkedStore ? linkedStore.rec || [] : []
         );
         newGames.push(filled);
-        newTypes.push(manualPicks.length > 0 ? '반자동' : fillType === 'store' ? '명당자동' : '자동');
+        newTypes.push(manualPicks.length > 0 ? '반자동' : fillType === 'store' ? '명당조합' : '자동');
       }
     }
 
@@ -220,12 +223,12 @@ export default function LottoGenerator({
 
     const label =
       fillType === 'store' && linkedStore
-        ? `${linkedStore.name} 나머지 채우기`
+        ? `${linkedStore.name} 나머지 조합`
         : '직접선택 + 나머지 자동';
     saveHistoryAndServer(newGames, label, linkedStore);
     showToast(
       fillType === 'store' && linkedStore
-        ? `빈 칸을 [${linkedStore.name}] 기운으로 채웠습니다.`
+        ? `빈 칸을 [${linkedStore.name}] 1등 번호 가중치로 채웠습니다.`
         : '빈 칸을 자동으로 모두 채웠습니다.'
     );
   };
@@ -281,11 +284,11 @@ export default function LottoGenerator({
         </div>
       )}
 
-      {/* 1. 기운 받을 명당 직접 고르기 */}
+      {/* 1. 1등 번호 조합 기준 명당 고르기 */}
       <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
         <label className="text-sm font-extrabold text-slate-800 flex items-center gap-1.5 mb-2">
           <MapPin className="w-4 h-4 text-slate-600" />
-          <span>어느 명당의 기운을 받을까요?</span>
+          <span>어느 명당의 1등 번호로 조합할까요?</span>
         </label>
         <select
           value={linkedStore?.id || ''}
@@ -342,7 +345,7 @@ export default function LottoGenerator({
               if (top1) {
                 onSelectLinkedStore(top1);
                 handleGenerateAll('store', top1);
-                showToast(`[${top1.name}] 기운으로 번호를 뽑았습니다.`);
+                showToast(`[${top1.name}] 1등 당첨 번호로 조합했습니다.`);
               }
             } else {
               handleGenerateAll('store', linkedStore);
@@ -355,7 +358,7 @@ export default function LottoGenerator({
           }`}
         >
           <RefreshCw className="w-3.5 h-3.5 shrink-0" strokeWidth={2} />
-          <span>명당 기운</span>
+          <span>명당 조합</span>
         </button>
 
         <button
@@ -479,7 +482,7 @@ export default function LottoGenerator({
               onClick={() => handleFillRemainder('store')}
               className="py-3.5 px-4 bg-slate-800 hover:bg-slate-900 text-white rounded-xl text-base font-extrabold transition-colors"
             >
-              나머지 명당 채우기
+              나머지 1등 조합 채우기
             </button>
           </div>
         </div>

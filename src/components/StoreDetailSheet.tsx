@@ -1,21 +1,26 @@
 'use client';
 
 import React from 'react';
-import { LottoStore } from '../types/lotto';
+import { LottoStore, LottoDrawHistory } from '../types/lotto';
+import { getBallColorClass } from '../utils/lottoGenerator';
 import { X, MapPin, Navigation, ExternalLink } from 'lucide-react';
 
 interface StoreDetailSheetProps {
   store: LottoStore | null;
+  historyData?: LottoDrawHistory[];
   onClose: () => void;
   onGenerateWithStore: (store: LottoStore) => void;
 }
 
 export default function StoreDetailSheet({
   store,
+  historyData = [],
   onClose,
   onGenerateWithStore,
 }: StoreDetailSheetProps) {
   if (!store) return null;
+
+  const uniqueRecDraws = store.rec ? Array.from(new Set(store.rec)) : [];
 
   const totalCount = store.cnt || 1;
   const autoPct = Math.round((store.auto / totalCount) * 100);
@@ -95,29 +100,48 @@ export default function StoreDetailSheet({
                 style={{ width: `${autoPct}%` }}
               />
             </div>
-            {store.rec && store.rec.length > 0 && (
-              <div className="mt-3 pt-2.5 border-t border-slate-200 flex items-center justify-between text-xs sm:text-sm">
-                <span className="text-slate-500 font-medium">최근 1등 회차</span>
-                <div className="flex gap-1.5">
-                  {store.rec.map((drw, idx) => (
-                    <span
-                      key={`${drw}-${idx}`}
-                      className="px-2 py-0.5 bg-white border border-slate-200 rounded text-slate-800 font-bold"
-                    >
-                      {drw}회
-                    </span>
-                  ))}
+            {uniqueRecDraws.length > 0 && (
+              <div className="mt-3 pt-2.5 border-t border-slate-200 flex flex-col gap-2 text-xs sm:text-sm">
+                <span className="text-slate-600 font-bold">최근 1등 당첨 회차 및 번호</span>
+                <div className="flex flex-col gap-1.5">
+                  {uniqueRecDraws.map((drw, idx) => {
+                    const matched = historyData.find((h) => h.draw_no === drw);
+                    return (
+                      <div
+                        key={`${drw}-${idx}`}
+                        className="flex items-center justify-between gap-2 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5"
+                      >
+                        <span className="text-slate-800 font-extrabold shrink-0">
+                          {drw}회
+                        </span>
+                        {matched ? (
+                          <div className="flex items-center gap-1 flex-wrap justify-end">
+                            {matched.numbers.map((num) => (
+                              <span
+                                key={num}
+                                className={`lotto-ball w-6 h-6 text-[11px] font-black rounded-full flex items-center justify-center ${getBallColorClass(num)}`}
+                              >
+                                {num}
+                              </span>
+                            ))}
+                          </div>
+                        ) : (
+                          <span className="text-slate-400 text-xs">이전 회차 1등 배출</span>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             )}
           </div>
 
-          {/* 이 명당 기운으로 번호 받기 (메인 컬러 통일) */}
+          {/* 이 명당 1등 번호로 조합 뽑기 (메인 컬러 통일) */}
           <button
             onClick={() => onGenerateWithStore(store)}
             className="w-full py-3.5 px-4 bg-[#10b981] hover:bg-[#059669] text-white rounded-xl font-extrabold text-sm sm:text-base transition-colors mb-2.5"
           >
-            이 명당 기운으로 번호 받기
+            이 명당 1등 번호로 조합 뽑기
           </button>
 
           {/* 카카오 노란색 / 네이버 그린 길찾기 버튼 */}

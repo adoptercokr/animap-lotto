@@ -56,12 +56,13 @@ export function generateSingleGame(
   storeCount: number = 1,
   fixedNums: number[] = [],
   excludedNums: number[] = [],
-  sampleCount: number = 50
+  sampleCount: number = 50,
+  storeRecDraws: number[] = []
 ): number[] {
   const excludedSet = new Set(excludedNums);
   const baseFixed = fixedNums.filter((n) => !excludedSet.has(n)).slice(0, 5);
 
-  // 가중치 계산 (1등 패턴 모드용: 선택한 최근 N회차 기반)
+  // 가중치 계산 (1등 패턴 모드 & 명당 실제 1등 번호 조합 모드)
   const counts: Record<number, number> = {};
   for (let i = 1; i <= 45; i++) counts[i] = 1;
   if ((mode === 'pattern' || mode === 'ai') && history.length > 0) {
@@ -70,6 +71,23 @@ export function generateSingleGame(
         counts[num] = (counts[num] || 1) + 1;
       });
     });
+  } else if (mode === 'store' && history.length > 0) {
+    const matchedDraws = storeRecDraws.length > 0
+      ? history.filter((draw) => storeRecDraws.includes(draw.draw_no))
+      : [];
+    if (matchedDraws.length > 0) {
+      matchedDraws.forEach((draw) => {
+        draw.numbers.forEach((num) => {
+          counts[num] = (counts[num] || 1) + 6;
+        });
+      });
+    } else {
+      history.slice(0, 30).forEach((draw) => {
+        draw.numbers.forEach((num) => {
+          counts[num] = (counts[num] || 1) + 1;
+        });
+      });
+    }
   }
 
   const rand =
@@ -84,7 +102,10 @@ export function generateSingleGame(
     const availablePool: number[] = [];
     for (let i = 1; i <= 45; i++) {
       if (!selected.has(i) && !excludedSet.has(i)) {
-        const w = mode === 'pattern' || mode === 'ai' ? Math.max(1, counts[i] || 1) : 1;
+        const w =
+          mode === 'pattern' || mode === 'ai' || mode === 'store'
+            ? Math.max(1, counts[i] || 1)
+            : 1;
         for (let k = 0; k < w; k++) availablePool.push(i);
       }
     }
@@ -143,7 +164,8 @@ export function generateLottoSet(
   storeCount: number = 1,
   fixedNums: number[] = [],
   excludedNums: number[] = [],
-  sampleCount: number = 50
+  sampleCount: number = 50,
+  storeRecDraws: number[] = []
 ): number[][] {
   const games: number[][] = [];
   for (let i = 0; i < 5; i++) {
@@ -155,7 +177,8 @@ export function generateLottoSet(
         storeCount,
         fixedNums,
         excludedNums,
-        sampleCount
+        sampleCount,
+        storeRecDraws
       )
     );
   }
