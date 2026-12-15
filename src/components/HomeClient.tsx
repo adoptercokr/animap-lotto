@@ -265,9 +265,9 @@ export default function HomeClient({ initialStores, initialHistory }: HomeClient
             {/* 좌측 메인: 로또 번호 발행기 (7칸) */}
             <div className="lg:col-span-7 flex flex-col gap-5">
               <div>
-                <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
                   이번 주 로또 번호 뽑기
-                </h2>
+                </h1>
                 <p className="text-sm sm:text-base text-slate-600 mt-1">
                   원하는 방식을 누르거나 직접 숫자를 찍어 번호를 만드세요.
                 </p>
